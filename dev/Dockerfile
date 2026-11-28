@@ -1,7 +1,7 @@
 # Development Dockerfile with nodemon for auto-reload
 FROM python:3.14-slim-bookworm
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /uvx /usr/local/bin/
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
 # Keep the environment outside /app so the source bind mount does not hide it.
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \

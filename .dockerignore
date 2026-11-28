@@ -1,0 +1,16 @@
+.git
+.venv
+.aws
+.codex
+.agents
+__pycache__
+*.py[cod]
+.ruff_cache
+.pytest_cache
+build
+dist
+artifacts
+*.spec
+.env
+config.json
+licenses.json

@@ -27,33 +27,32 @@ A demo repository for creating [Unfolded Circle Remote Two/3](https://www.unfold
 │   └── setup.py             # Setup flow and user configuration
 ├── config/                  # Runtime configuration storage
 ├── Dockerfile               # Container build configuration
-└── requirements.txt         # Python dependencies
+├── pyproject.toml           # Runtime, development, and build dependencies
+├── uv.lock                  # Locked dependency versions
+└── .python-version          # Python version used by uv and CI
 ```
 
 ## Development
 
 ### Prerequisites
 
-- Python 3.11+
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (installs the Python version in `.python-version`, currently 3.14)
 - Docker (optional, for containerized deployment)
 
 ### Local Development
 
-1. Create a virtual environment:
+1. Install runtime and development dependencies:
    ```bash
-   python3 -m venv venv
-   source venv/bin/activate
+   uv sync --locked
    ```
 
-2. Install dependencies:
+2. Run the integration:
    ```bash
-   pip install -r requirements.txt
+   uv run --locked python intg-demo/driver.py
    ```
 
-3. Run the integration:
-   ```bash
-   python intg-demo/driver.py
-   ```
+Add runtime dependencies with `uv add your-device-library` and development tools
+with `uv add --dev your-tool`. Commit both `pyproject.toml` and `uv.lock`.
 
 ### Environment Variables
 
@@ -73,7 +72,31 @@ A demo repository for creating [Unfolded Circle Remote Two/3](https://www.unfold
 2. Upload via the Remote's web configurator under Integrations
 3. Configure your device through the setup wizard
 
+### Release builds
+
+Pushing a `v*` tag or manually running the Build & Release workflow builds the
+AArch64 driver on an `ubuntu-22.04-arm` runner using Python from `.python-version`.
+This runner uses glibc 2.35, providing an older build baseline for glibc 2.38 targets.
+The build uses uv and the committed `uv.lock`:
+
+```bash
+uv run --locked --no-dev --group build pyinstaller --clean --onedir --name intg-demo --collect-all zeroconf intg-demo/driver.py
+```
+
+Local builds target the machine's own architecture. After changing dependencies in
+`pyproject.toml`, run `uv lock` and commit the updated lockfile. PyInstaller is in
+the `build` dependency group. The workflow also publishes the Docker image and
+creates the GitHub release.
+
+To apply this build setup to another integration, use the
+[Python build migration specification](docs/python-build-migration-spec.md).
+
 ### Docker
+
+Both Dockerfiles use Python 3.14 and install dependencies from `uv.lock`. The
+development image includes the `dev` dependency group. Rebuild the image after
+changing dependencies. When changing `.python-version`, update both Docker base
+images to match.
 
 ```bash
 docker run -d \

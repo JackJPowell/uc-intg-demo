@@ -1,12 +1,18 @@
-FROM python:3.11-slim-bullseye
+FROM python:3.14-slim-bookworm
+
+COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /uvx /usr/local/bin/
+
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_PYTHON_DOWNLOADS=never \
+    PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /app
 
-COPY ./requirements.txt requirements.txt
-RUN pip3 install --no-cache-dir --upgrade -r requirements.txt
+COPY pyproject.toml uv.lock .python-version ./
+RUN uv sync --locked --no-dev --no-install-project
 RUN mkdir /config
 
-ADD . .
+COPY . .
 
 # Network configuration
 ENV UC_DISABLE_MDNS_PUBLISH="false"
@@ -17,7 +23,7 @@ ENV UC_INTEGRATION_HTTP_PORT="9090"
 ENV UC_CONFIG_HOME="/config"
 
 # TODO: Update the image source URL
-LABEL org.opencontainers.image.source https://github.com/yourusername/uc-intg-yourdevice
+LABEL org.opencontainers.image.source="https://github.com/yourusername/uc-intg-yourdevice"
 
 # TODO: Update the path if you rename the intg-demo folder
 CMD ["python3", "-u", "intg-demo/driver.py"]

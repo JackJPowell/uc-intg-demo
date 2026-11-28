@@ -11,21 +11,20 @@
 Install all code linting tools:
 
 ```shell
-pip3 install -r test-requirements.txt
+uv sync --locked
 ```
 
 ### Verify
 
-The following tests are run as GitHub action for each push on the main branch and for pull requests.
-They can also be run anytime on a local developer machine:
+Run these checks on a local developer machine:
 
 > **Note:** Replace `intg-demo` with your integration folder name.
 
 ```shell
-python -m pylint intg-demo
-python -m flake8 intg-demo --count --show-source --statistics
-python -m isort intg-demo/. --check --verbose 
-python -m black intg-demo --check --verbose --line-length 120
+uv run --locked pylint intg-demo
+uv run --locked flake8 intg-demo --count --show-source --statistics
+uv run --locked isort intg-demo/. --check --verbose
+uv run --locked black intg-demo --check --verbose --line-length 120
 ```
 
 Linting integration in PyCharm/IntelliJ IDEA:
@@ -34,7 +33,7 @@ Linting integration in PyCharm/IntelliJ IDEA:
 
 ### Format Code
 ```shell
-python -m black intg-demo --line-length 120
+uv run --locked black intg-demo --line-length 120
 ```
 
 PyCharm/IntelliJ IDEA integration:
@@ -47,5 +46,5 @@ PyCharm/IntelliJ IDEA integration:
 ### Sort Imports
 
 ```shell
-python -m isort intg-demo/.
+uv run --locked isort intg-demo/.
 ```

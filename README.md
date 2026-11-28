@@ -43,16 +43,26 @@ A demo repository for creating [Unfolded Circle Remote Two/3](https://www.unfold
 
 1. Install runtime and development dependencies:
    ```bash
-   uv sync --locked
+   uv sync
    ```
 
 2. Run the integration:
    ```bash
-   uv run --locked python intg-demo/driver.py
+   uv run python intg-demo/driver.py
    ```
 
 Add runtime dependencies with `uv add your-device-library` and development tools
 with `uv add --dev your-tool`. Commit both `pyproject.toml` and `uv.lock`.
+
+Enable the repository's Git hooks once per clone:
+
+```bash
+bash setup.sh
+```
+
+The tag-push hook checks matching versions in the actual release commit's
+`driver.json` and `pyproject.toml`. It does not require the project's version in
+`uv.lock` to match. There is no lockfile commit hook.
 
 ### Environment Variables
 
@@ -80,7 +90,7 @@ This runner uses glibc 2.35, providing an older build baseline for glibc 2.38 ta
 The build uses uv and the committed `uv.lock`:
 
 ```bash
-uv run --locked --no-dev --group build pyinstaller --clean --onedir --name intg-demo --collect-all zeroconf intg-demo/driver.py
+uv run --no-dev --group build pyinstaller --clean --onedir --name intg-demo --collect-all zeroconf intg-demo/driver.py
 ```
 
 Local builds target the machine's own architecture. After changing dependencies in
@@ -88,12 +98,17 @@ Local builds target the machine's own architecture. After changing dependencies 
 the `build` dependency group. The workflow also publishes the Docker image and
 creates the GitHub release.
 
-To apply this build setup to another integration, use the
-[Python build migration specification](docs/python-build-migration-spec.md).
+Release, Docker, and local commands automatically refresh `uv.lock` when project
+metadata changes, preferring existing dependency versions when compatible. No
+lockfile guard scripts or extra validation jobs are required. Commit lockfile
+updates made locally; updates during CI or Docker builds are not saved back to
+the repository. Keeping the committed lockfile current helps separate builds use
+the same dependency versions.
 
 ### Docker
 
-Both Dockerfiles use Python 3.14 and install dependencies from `uv.lock`. The
+Both Dockerfiles use Python 3.14 and resolve dependencies from `pyproject.toml`,
+preferring compatible versions from `uv.lock`. The
 development image includes the `dev` dependency group. Rebuild the image after
 changing dependencies. When changing `.python-version`, update both Docker base
 images to match.

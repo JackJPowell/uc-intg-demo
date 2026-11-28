@@ -6,7 +6,7 @@ custom script.
 
 Install the locked runtime dependencies into the project's virtual environment:
 ```shell
-uv sync --locked --no-dev
+uv sync --no-dev
 ```
 
 Gather licenses:

@@ -3,21 +3,26 @@ set -e
 
 # Parse JSON with jq, parse TOML with grep/sed
 get_driver_version() {
-  jq -r '.version' driver.json
+  git show "$1:driver.json" | jq -r '.version'
 }
 
 get_pyproject_version() {
   # Assumes pyproject.toml has a line like: version = "1.2.3"
-  grep -E '^\s*version\s*=' pyproject.toml | head -n 1 | sed -E 's/.*=\s*"([^"]+)".*/\1/'
+  git show "$1:pyproject.toml" | grep -E '^\s*version\s*=' | head -n 1 | sed -E 's/.*=\s*"([^"]+)".*/\1/'
 }
 
-while read local_ref local_sha remote_ref remote_sha
+while read -r local_ref local_sha remote_ref remote_sha
 do
+  # Deleting a tag does not push a release commit.
+  if [[ "$local_sha" =~ ^0+$ ]]; then
+    continue
+  fi
   if [[ "$local_ref" =~ ^refs/tags/ ]]; then
     tag_name="${local_ref#refs/tags/}"
 
-    driver_version=$(get_driver_version)
-    pyproject_version=$(get_pyproject_version)
+    # Validate the pushed commit, even if the working tree has newer changes.
+    driver_version=$(get_driver_version "$local_sha")
+    pyproject_version=$(get_pyproject_version "$local_sha")
 
     # Check consistency between files
     if [[ "$driver_version" != "$pyproject_version" ]]; then

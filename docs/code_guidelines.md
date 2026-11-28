@@ -11,7 +11,7 @@
 Install all code linting tools:
 
 ```shell
-uv sync --locked
+uv sync
 ```
 
 ### Verify
@@ -21,10 +21,10 @@ Run these checks on a local developer machine:
 > **Note:** Replace `intg-demo` with your integration folder name.
 
 ```shell
-uv run --locked pylint intg-demo
-uv run --locked flake8 intg-demo --count --show-source --statistics
-uv run --locked isort intg-demo/. --check --verbose
-uv run --locked black intg-demo --check --verbose --line-length 120
+uv run pylint intg-demo
+uv run flake8 intg-demo --count --show-source --statistics
+uv run isort intg-demo/. --check --verbose
+uv run black intg-demo --check --verbose --line-length 120
 ```
 
 Linting integration in PyCharm/IntelliJ IDEA:
@@ -33,7 +33,7 @@ Linting integration in PyCharm/IntelliJ IDEA:
 
 ### Format Code
 ```shell
-uv run --locked black intg-demo --line-length 120
+uv run black intg-demo --line-length 120
 ```
 
 PyCharm/IntelliJ IDEA integration:
@@ -46,5 +46,5 @@ PyCharm/IntelliJ IDEA integration:
 ### Sort Imports
 
 ```shell
-uv run --locked isort intg-demo/.
+uv run isort intg-demo/.
 ```

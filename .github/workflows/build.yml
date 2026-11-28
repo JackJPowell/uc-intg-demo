@@ -51,10 +51,11 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.0
         with:
+          version: '0.13.10'
           enable-cache: true
 
       - name: Build
-        run: uv run --locked --no-dev --group build pyinstaller --clean --onedir --name "intg-${DRIVER_ID}" --collect-all zeroconf "intg-${INTG_NAME}/driver.py"
+        run: uv run --no-dev --group build pyinstaller --clean --onedir --name "intg-${DRIVER_ID}" --collect-all zeroconf "intg-${INTG_NAME}/driver.py"
 
       - name: Prepare artifacts
         run: |

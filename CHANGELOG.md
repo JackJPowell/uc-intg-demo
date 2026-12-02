@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Use `/opt/venv/bin/python` for Docker startup and development reloads so saved
+  PATH settings cannot select an environment without the integration dependencies.
+  Verify runtime imports during both image builds and forward entrypoint arguments.
+
 ## v1.1.1 - 2026-03-11
 
 ### Fixed

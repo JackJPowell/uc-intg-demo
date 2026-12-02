@@ -132,6 +132,24 @@ development image includes the `dev` dependency group. Rebuild the image after
 changing dependencies. When changing `.python-version`, update both Docker base
 images to match.
 
+Both images install dependencies at build time into `/opt/venv` and check runtime
+imports with `/opt/venv/bin/python`. Startup and the development nodemon reload
+command use this interpreter explicitly, so an older persisted `PATH` does not
+select a Python environment without the dependencies.
+
+When upgrading an existing deployment, remove any saved custom startup command
+so the new image's default command takes effect, or replace it with
+`/opt/venv/bin/python -u intg-demo/driver.py` (keeping any application arguments).
+For Compose, remove a stale `command:` override or use:
+
+```yaml
+command: ["/opt/venv/bin/python", "-u", "intg-demo/driver.py"]
+```
+
+Recreate the container after updating its image and startup settings. Preserve
+the existing configuration bind mount or named volume at `/config` when
+recreating it; do not delete the configuration volume.
+
 ```bash
 docker run -d \
   --name=uc-intg-yourdevice \

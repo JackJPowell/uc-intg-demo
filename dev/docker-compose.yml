@@ -24,7 +24,7 @@ services:
        dockerfile: ./dev/Dockerfile
      hostname: demo
      # nodemon watches for file changes and auto-restarts
-     command: bash -c "UC_INTEGRATION_INTERFACE=$(hostname -i) nodemon -e py,json --exec 'python3 -u' intg-demo/driver.py"
+     command: bash -c "UC_INTEGRATION_INTERFACE=$$(hostname -i) exec nodemon -e py,json --exec '/opt/venv/bin/python -u' intg-demo/driver.py"
      volumes:
        - ../:/app
 

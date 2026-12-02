@@ -3,4 +3,4 @@
 # TODO: Update the path if you rename the intg-demo folder
 
 cd /app || exit 1
-exec python -u intg-demo/driver.py
+exec /opt/venv/bin/python -u intg-demo/driver.py "$@"

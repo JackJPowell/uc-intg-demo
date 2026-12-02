@@ -13,10 +13,10 @@ import ucapi
 from ucapi import EntityTypes, Remote, StatusCodes, remote
 from ucapi.remote import Attributes, Features
 from ucapi.remote import States as RemoteStates
+from ucapi_framework import RemoteAttributes, RemoteEntity, create_entity_id
 
-from device import DemoDevice
 from const import DemoConfig
-from ucapi_framework import create_entity_id, RemoteEntity, RemoteAttributes
+from device import DemoDevice
 
 _LOG = logging.getLogger(__name__)
 
@@ -37,7 +37,7 @@ class DemoRemote(RemoteEntity):
             attributes={
                 Attributes.STATE: RemoteStates.UNKNOWN,
             },
-            cmd_handler=self.command_handler,  # type: ignore[arg-type]
+            cmd_handler=self.command_handler,
         )
 
         if self._device is not None:
@@ -64,9 +64,7 @@ class DemoRemote(RemoteEntity):
         """Sync entity state from device."""
         self.update(RemoteAttributes(STATE=self.map_entity_states(self._device.state)))
 
-    async def command_handler(
-        self, _entity: Remote, cmd_id: str, params: dict[str, Any] | None = None
-    ) -> StatusCodes:
+    async def command_handler(self, _entity: Remote, cmd_id: str, params: dict[str, Any] | None = None) -> StatusCodes:
         """
         Remote entity command handler.
 
@@ -77,9 +75,7 @@ class DemoRemote(RemoteEntity):
         :param params: optional command parameters
         :return: status code of the command request
         """
-        _LOG.info(
-            "Got %s command request: %s %s", self.id, cmd_id, params if params else ""
-        )
+        _LOG.info("Got %s command request: %s %s", self.id, cmd_id, params if params else "")
 
         if self._device is None:
             _LOG.warning("No device instance for entity: %s", self.id)

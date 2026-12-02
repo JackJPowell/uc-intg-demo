@@ -9,7 +9,6 @@ the ucapi-framework.
 
 from dataclasses import dataclass
 
-
 # List of great TV shows to randomly cycle through as media titles
 TV_SHOWS = [
     "Breaking Bad",

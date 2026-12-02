@@ -24,16 +24,17 @@ import logging
 import os
 import platform
 
+from ucapi_framework import BaseConfigManager, BaseIntegrationDriver, get_config_path
+
 from const import DemoConfig
 from device import DemoDevice
 from media_player import DemoMediaPlayer
 from remote import DemoRemote
 from select_entity import DemoSelect
 from setup import DemoSetupFlow
-from ucapi_framework import BaseConfigManager, BaseIntegrationDriver, get_config_path
 
 
-async def main():
+async def main() -> None:
     """Start the Demo integration driver."""
     logging.basicConfig()
 
@@ -55,7 +56,7 @@ async def main():
     logger.info("Python: %s", platform.python_version())
 
     # Initialize the integration driver with the demo device, media player, remote and select
-    driver = BaseIntegrationDriver(
+    driver: BaseIntegrationDriver[DemoDevice, DemoConfig] = BaseIntegrationDriver(
         device_class=DemoDevice,
         entity_classes=[DemoMediaPlayer, DemoRemote, DemoSelect],
     )

@@ -52,7 +52,26 @@ A demo repository for creating [Unfolded Circle Remote Two/3](https://www.unfold
    ```
 
 Add runtime dependencies with `uv add your-device-library` and development tools
-with `uv add --dev your-tool`. Commit both `pyproject.toml` and `uv.lock`.
+with `uv add --group test your-test-tool` (or the `lint`, `typing`, or `build`
+group). The `dev` group includes all four groups; install everything with
+`uv sync --group dev`. After dependency changes, run `uv lock` and commit both
+`pyproject.toml` and `uv.lock`.
+
+### Development checks
+
+Run the hardware-independent test suite, lint and formatting checks, and type checker:
+
+```bash
+uv run --group test pytest
+uv run --group lint ruff check .
+uv run --group lint ruff format --check .
+uv run --group typing mypy intg-demo
+```
+
+Apply automatic lint fixes with `uv run --group lint ruff check . --fix`, then
+format with `uv run --group lint ruff format .`. Ruff replaces pylint, flake8,
+isort, and Black. Its rules and mypy settings live in `pyproject.toml`.
+See [code guidelines](docs/code_guidelines.md) for Python targets and typing details.
 
 Enable the repository's Git hooks once per clone:
 
@@ -144,9 +163,7 @@ The demo includes a Media Player entity. To add additional entity types:
 1. Create a new entity file (e.g., `light.py`, `switch.py`, `climate.py`)
 2. Import and add the entity class to `driver.py`:
    ```python
-   driver = BaseIntegrationDriver(
-       device_class=Device, entity_classes=[DeviceMediaPlayer, DeviceLight]
-   )
+   driver = BaseIntegrationDriver(device_class=Device, entity_classes=[DeviceMediaPlayer, DeviceLight])
    ```
 
 ### Implementing Device Communication

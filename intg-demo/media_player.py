@@ -12,10 +12,7 @@ the ucapi-framework after changes.
 import logging
 from typing import Any
 
-import browser as demo_browser
-import device
 import ucapi
-from const import DemoConfig
 from ucapi import (
     BrowseOptions,
     BrowseResults,
@@ -27,6 +24,10 @@ from ucapi import (
 )
 from ucapi.media_player import Attributes, DeviceClasses
 from ucapi_framework import MediaPlayerAttributes, MediaPlayerEntity, create_entity_id
+
+import browser as demo_browser
+import device
+from const import DemoConfig
 
 _LOG = logging.getLogger(__name__)
 

@@ -14,14 +14,15 @@ import logging
 import random
 from asyncio import AbstractEventLoop
 
-from const import DemoConfig, TV_SHOWS
 from ucapi import media_player
 from ucapi_framework import (
     BaseConfigManager,
+    BaseIntegrationDriver,
     MediaPlayerAttributes,
     PollingDevice,
-    BaseIntegrationDriver,
 )
+
+from const import TV_SHOWS, DemoConfig
 
 _LOG = logging.getLogger(__name__)
 
@@ -111,9 +112,7 @@ class DemoDevice(PollingDevice):
     # Typed attribute accessors (keyed by device_id)
     # =========================================================================
 
-    def get_media_player_attributes(
-        self, device_id: str
-    ) -> MediaPlayerAttributes | None:
+    def get_media_player_attributes(self, device_id: str) -> MediaPlayerAttributes | None:
         """Return current MediaPlayer attributes for the given device_id."""
         return self._media_player_attributes.get(device_id)
 
@@ -167,9 +166,7 @@ class DemoDevice(PollingDevice):
         # Only update media title if device is ON or PLAYING
         if self._power_state in (media_player.States.ON, media_player.States.PLAYING):
             self._select_random_show()
-            _LOG.info(
-                "[%s] Poll update - Now showing: %s", self.log_id, self._media_title
-            )
+            _LOG.info("[%s] Poll update - Now showing: %s", self.log_id, self._media_title)
             attrs = self._media_player_attributes.get(self.identifier)
             if attrs:
                 attrs.MEDIA_TITLE = self._media_title

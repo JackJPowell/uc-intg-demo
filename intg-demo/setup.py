@@ -13,9 +13,10 @@ import logging
 import uuid
 from typing import Any
 
-from const import DemoConfig
 from ucapi import IntegrationSetupError, RequestUserInput, SetupError
 from ucapi_framework import BaseSetupFlow
+
+from const import DemoConfig
 
 _LOG = logging.getLogger(__name__)
 
@@ -66,9 +67,7 @@ class DemoSetupFlow(BaseSetupFlow[DemoConfig]):
             ],
         )
 
-    async def query_device(
-        self, input_values: dict[str, Any]
-    ) -> DemoConfig | SetupError | RequestUserInput:
+    async def query_device(self, input_values: dict[str, Any]) -> DemoConfig | SetupError | RequestUserInput:
         """
         Create demo device configuration from user input.
 

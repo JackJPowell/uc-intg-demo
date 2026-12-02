@@ -12,10 +12,10 @@ from typing import Any
 import ucapi
 from ucapi import EntityTypes, StatusCodes
 from ucapi.select import Attributes, Commands, States
+from ucapi_framework import SelectAttributes, SelectEntity, create_entity_id
 
+from const import TV_SHOWS, DemoConfig
 from device import DemoDevice
-from const import DemoConfig, TV_SHOWS
-from ucapi_framework import SelectEntity, SelectAttributes, create_entity_id
 
 _LOG = logging.getLogger(__name__)
 
@@ -54,9 +54,7 @@ class DemoSelect(SelectEntity):
         """Sync entity state from device."""
         self.update(
             SelectAttributes(
-                STATE=States.ON
-                if self._device.state.value != "OFF"
-                else States.UNAVAILABLE,
+                STATE=States.ON if self._device.state.value != "OFF" else States.UNAVAILABLE,
                 CURRENT_OPTION=self._device.media_title or "",
                 OPTIONS=list(TV_SHOWS),
             )
@@ -76,9 +74,7 @@ class DemoSelect(SelectEntity):
         :param params: Optional command parameters
         :return: Status code
         """
-        _LOG.info(
-            "Got %s command request: %s %s", self.id, cmd_id, params if params else ""
-        )
+        _LOG.info("Got %s command request: %s %s", self.id, cmd_id, params if params else "")
 
         if self._device is None:
             _LOG.warning("No device instance for entity: %s", self.id)

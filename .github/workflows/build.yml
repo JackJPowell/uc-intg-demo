@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    uses: JackJPowell/uc-intg-build/.github/workflows/build.yml@18170010c5e0c7f8d553989a2a9f64f79e7a0ee1
+    uses: JackJPowell/uc-intg-build/.github/workflows/build.yml@v1
     permissions:
       contents: write
       actions: read

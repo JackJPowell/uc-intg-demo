@@ -65,12 +65,12 @@ Run the hardware-independent test suite, lint and formatting checks, and type ch
 uv run --group test pytest
 uv run --group lint ruff check .
 uv run --group lint ruff format --check .
-uv run --group typing mypy intg-demo
+uv run --group typing ty check
 ```
 
 Apply automatic lint fixes with `uv run --group lint ruff check . --fix`, then
 format with `uv run --group lint ruff format .`. Ruff replaces pylint, flake8,
-isort, and Black. Its rules and mypy settings live in `pyproject.toml`.
+isort, and Black. Its rules and ty settings live in `pyproject.toml`.
 See [code guidelines](docs/code_guidelines.md) for Python targets and typing details.
 
 Enable the repository's Git hooks once per clone:

@@ -72,6 +72,8 @@ Apply automatic lint fixes with `uv run --group lint ruff check . --fix`, then
 format with `uv run --group lint ruff format .`. Ruff replaces pylint, flake8,
 isort, and Black. Its rules and ty settings live in `pyproject.toml`.
 See [code guidelines](docs/code_guidelines.md) for Python targets and typing details.
+See [device lifecycle](docs/device_lifecycle.md) for framework contracts, simulated
+power behavior, resource ownership, and shutdown policy.
 
 Enable the repository's Git hooks once per clone:
 
@@ -186,12 +188,18 @@ The demo includes a Media Player entity. To add additional entity types:
 
 ### Implementing Device Communication
 
-In `device.py`, implement the communication methods for your device:
+Choose the framework base class that matches your device's communication model.
+The demo uses `PollingDevice`; implement its hooks in `device.py`:
 
-1. `connect()` - Establish connection to the device
-2. `disconnect()` - Clean up connection
-3. `verify_connection()` - Check device availability and get current state
-4. Device-specific methods (power control, volume, etc.)
+1. `establish_connection()` - Initialize all required state before returning; raise on failure.
+2. `poll_device()` - Query state and publish updates at the configured interval.
+3. Device-specific methods (power control, volume, etc.).
+
+Inherit `connect()` and `disconnect()` so the framework coordinates startup,
+polling, cancellation, and cleanup. `verify_connection()` belongs to
+`StatelessHTTPDevice`, not this polling device. Other base classes have different
+hooks and readiness contracts; see [device lifecycle](docs/device_lifecycle.md)
+before adapting the example to a real transport.
 
 ### Customizing the Setup Flow
 

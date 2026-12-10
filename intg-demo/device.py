@@ -71,8 +71,13 @@ class DemoDevice(PollingDevice):
         self._power_state: media_player.States = media_player.States.OFF
         self._media_title: str = ""
 
-        # Attribute dict keyed by device_id (str) — supplemental media player fields
-        self._media_player_attributes: dict[str, MediaPlayerAttributes] = {}
+        # Commands can be called directly before connect(), without driver buffering.
+        self._media_player_attributes: dict[str, MediaPlayerAttributes] = {
+            self.identifier: MediaPlayerAttributes(
+                MEDIA_TITLE=self._media_title,
+                MEDIA_IMAGE_URL="https://avatars.githubusercontent.com/u/102359576?s=200&v=4",
+            )
+        }
 
     # =========================================================================
     # Properties
@@ -124,7 +129,8 @@ class DemoDevice(PollingDevice):
         """
         Establish initial connection to the demo device.
 
-        For the demo device, this is a no-op since there's no real device.
+        Initialize the simulated state before PollingDevice publishes CONNECTED.
+        There is no transport or external resource to create or clean up.
         In a real implementation, this would:
         - Connect to the device API
         - Authenticate if needed
@@ -143,10 +149,7 @@ class DemoDevice(PollingDevice):
         # Set initial state to ON when connecting
         self._power_state = media_player.States.ON
         self._select_random_show()
-        self._media_player_attributes[self.identifier] = MediaPlayerAttributes(
-            MEDIA_TITLE=self._media_title,
-            MEDIA_IMAGE_URL="https://avatars.githubusercontent.com/u/102359576?s=200&v=4",
-        )
+        self._media_player_attributes[self.identifier].MEDIA_TITLE = self._media_title
         self.push_update()
 
     async def poll_device(self) -> None:

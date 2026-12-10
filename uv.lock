@@ -984,7 +984,7 @@ wheels = [
 
 [[package]]
 name = "uc-intg-demo"
-version = "1.1.8"
+version = "1.1.9"
 source = { virtual = "." }
 dependencies = [
     { name = "pyee" },
@@ -1018,7 +1018,7 @@ typing = [
 requires-dist = [
     { name = "pyee", specifier = ">=9.0" },
     { name = "ucapi", specifier = "==0.8.0" },
-    { name = "ucapi-framework", specifier = "==1.12.0" },
+    { name = "ucapi-framework", specifier = "==1.12.3" },
 ]
 
 [package.metadata.requires-dev]
@@ -1054,16 +1054,16 @@ wheels = [
 
 [[package]]
 name = "ucapi-framework"
-version = "1.12.0"
+version = "1.12.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "pyee" },
     { name = "ucapi" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/01/3b/8364cd47dcc6a65cac70c5091f26545339b2127bcf6559013e6f0148b846/ucapi_framework-1.12.0.tar.gz", hash = "sha256:9530ae42871424b98fdba437592c43af38dc9350a79b15a40919751fb79f4d9e", size = 194577, upload-time = "2026-12-09T16:20:33.67Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/db/a1/c96aab1128b486acb859a536fe77d0b5453a0c2f88e5f85fd411aa97c528/ucapi_framework-1.12.3.tar.gz", hash = "sha256:96cab264b035b796899dbe1e950887ba70fa05ce1e4ff40733965d4f786d6d38", size = 201603, upload-time = "2026-12-10T18:26:52.289Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/47/d7/c4a32f6596a5853c6302707b260e0a163c100833f3aa693eefde833782c4/ucapi_framework-1.12.0-py3-none-any.whl", hash = "sha256:983aa7838078e8f49fd9060e20bd889d5fc9b5b29db61758322f7a75335f205a", size = 113217, upload-time = "2026-12-09T16:20:32.18Z" },
+    { url = "https://files.pythonhosted.org/packages/79/ff/94548bf0f5bbcb70602c50332b3d432c7e308843657b3d9b22b1c3818145/ucapi_framework-1.12.3-py3-none-any.whl", hash = "sha256:1ac836d51c736c00357582c6a0a082223dfbb9790cac4d06d2cc66d080ded95a", size = 115549, upload-time = "2026-12-10T18:26:50.842Z" },
 ]
 
 [[package]]

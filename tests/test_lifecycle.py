@@ -371,39 +371,63 @@ def test_removing_connected_device_stops_its_poller(lifecycle, monkeypatch):
     loop.run_until_complete(asyncio.wait_for(scenario(), 2))
 
 
-@pytest.mark.parametrize("failure", [False, True])
-def test_entrypoint_awaits_disconnect_on_exit(lifecycle, monkeypatch, failure):
+@pytest.mark.parametrize("exit_mode", ["cancel", "return", "register_failure", "init_failure", "run_failure"])
+def test_entrypoint_runs_driver_and_awaits_shutdown_on_exit(lifecycle, monkeypatch, exit_mode):
     _, loop = lifecycle
 
     async def scenario():
-        initialized, cleaned = asyncio.Event(), asyncio.Event()
-        driver = Mock()
+        started, cleaned = asyncio.Event(), asyncio.Event()
+        driver = Mock(spec=BaseIntegrationDriver)
         driver.register_all_device_instances = AsyncMock()
+        driver.api = Mock()
+        driver.api.init = AsyncMock()
 
-        async def init(*_args):
-            initialized.set()
-            if failure:
-                raise RuntimeError("API initialization failed")
+        async def run():
+            driver.register_all_device_instances.assert_awaited_once()
+            driver.api.init.assert_awaited_once()
+            started.set()
+            if exit_mode == "cancel":
+                await asyncio.Future()
+            elif exit_mode == "run_failure":
+                raise RuntimeError("run failed")
 
-        async def disconnect():
+        async def shutdown():
             cleaned.set()
 
-        driver.api.init = AsyncMock(side_effect=init)
-        driver.on_r2_disconnect_cmd = AsyncMock(side_effect=disconnect)
+        driver.run = AsyncMock(side_effect=run)
+        driver.shutdown = AsyncMock(side_effect=shutdown)
+        if exit_mode == "register_failure":
+            driver.register_all_device_instances.side_effect = RuntimeError("registration failed")
+        elif exit_mode == "init_failure":
+            driver.api.init.side_effect = RuntimeError("API initialization failed")
         monkeypatch.setattr(entrypoint, "BaseIntegrationDriver", Mock(return_value=driver))
         monkeypatch.setattr(entrypoint, "BaseConfigManager", Mock())
         monkeypatch.setattr(entrypoint, "get_config_path", Mock(return_value="unused"))
         monkeypatch.setattr(entrypoint.DemoSetupFlow, "create_handler", Mock())
         running = asyncio.create_task(entrypoint.main())
-        await initialized.wait()
-        if failure:
-            with pytest.raises(RuntimeError, match="API initialization failed"):
-                await running
-        else:
+        if exit_mode == "cancel":
+            await started.wait()
             running.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await running
+        elif exit_mode == "return":
+            await running
+        else:
+            message = {
+                "register_failure": "registration failed",
+                "init_failure": "API initialization failed",
+                "run_failure": "run failed",
+            }[exit_mode]
+            with pytest.raises(RuntimeError, match=message):
+                await running
         assert cleaned.is_set()
-        driver.on_r2_disconnect_cmd.assert_awaited_once()
+        driver.shutdown.assert_awaited_once()
+        driver.on_r2_disconnect_cmd.assert_not_called()
+        if exit_mode in {"register_failure", "init_failure"}:
+            driver.run.assert_not_awaited()
+        else:
+            driver.run.assert_awaited_once()
+        if exit_mode == "register_failure":
+            driver.api.init.assert_not_awaited()
 
     loop.run_until_complete(asyncio.wait_for(scenario(), 2))
